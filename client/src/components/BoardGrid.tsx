@@ -1,11 +1,14 @@
 import { memo, useMemo } from 'react';
 import type { Board, Path } from '../../../shared/src/protocol';
 import { BOARD_DIM } from '../../../shared/src/rules';
+import Board3DScene from './board3d/Board3DScene';
 
 interface BoardGridProps {
   board: Board;
   /** Dice to highlight: the word being traced, or a word being reviewed. */
   path: Path;
+  /** A pointer is physically down on the board right now - dips the head die into its socket. */
+  pressed?: boolean;
   interactive?: boolean;
   hidden?: boolean;
   gridRef?: React.RefObject<HTMLDivElement>;
@@ -51,6 +54,7 @@ function orderBadgeAnchor(cell: number): { top: number; right: number } {
 function BoardGrid({
   board,
   path,
+  pressed = false,
   interactive = false,
   hidden = false,
   gridRef,
@@ -81,15 +85,17 @@ function BoardGrid({
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
       >
+        <div className="board__scene" aria-hidden="true">
+          <Board3DScene board={board} path={path} pressed={pressed} hidden={hidden} />
+        </div>
+
         {board.map((letter, cell) => {
-          const index = order.get(cell);
-          const selected = index !== undefined;
-          const head = selected && index === path.length - 1;
+          const selected = order.has(cell);
           return (
             <button
               key={cell}
               type="button"
-              className={`die${selected ? ' die--selected' : ''}${head ? ' die--head' : ''}`}
+              className="die"
               // Keyboard activation still fires click; pointer gestures are handled
               // by the grid itself and suppress the synthetic click.
               onClick={interactive && onCellSelect ? () => onCellSelect(cell) : undefined}

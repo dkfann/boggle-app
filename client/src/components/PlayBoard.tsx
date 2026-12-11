@@ -53,6 +53,7 @@ function PlayBoard({ board, enabled, concealed, feedback, maskTrace = false }: P
       <BoardGrid
         board={board}
         path={selection.path}
+        pressed={selection.pressed}
         hidden={concealed}
         interactive={enabled}
         gridRef={selection.gridRef}
