@@ -21,6 +21,8 @@ export interface SelectionApi {
   path: Path;
   word: string;
   active: boolean;
+  /** A pointer is physically down on the board right now - drives the 3D board's key-press animation. */
+  pressed: boolean;
   gridRef: React.RefObject<HTMLDivElement>;
   onPointerDown: (event: React.PointerEvent<HTMLDivElement>) => void;
   onPointerMove: (event: React.PointerEvent<HTMLDivElement>) => void;
@@ -36,6 +38,12 @@ export function useSelection(
   enabled: boolean
 ): SelectionApi {
   const [selection, setSelection] = useState<Selection>(EMPTY);
+  /**
+   * Separate from `selection` - it tracks the physical pointer contact
+   * (down/up), not the committed path, so it stays accurate across tap mode's
+   * up-then-down-again gesture instead of being tied to path mutations.
+   */
+  const [pressed, setPressed] = useState(false);
   const gridRef = useRef<HTMLDivElement>(null);
   /** Grid geometry, read once per gesture instead of on every pointermove. */
   const rectRef = useRef<DOMRect | null>(null);
@@ -167,6 +175,7 @@ export function useSelection(
       } catch {
         /* capture is an optimisation, not a requirement */
       }
+      setPressed(true);
 
       const current = selectionRef.current;
       if (current.mode === 'tap' && current.path.length > 0) {
@@ -202,6 +211,9 @@ export function useSelection(
       } catch {
         /* already released */
       }
+      // Unconditional - a tap's pointerup ends its press just as much as a drag's does,
+      // and this must fire before the mode check below can early-return.
+      setPressed(false);
       const current = selectionRef.current;
       if (current.mode !== 'drag') return;
 
@@ -219,6 +231,7 @@ export function useSelection(
     path: selection.path,
     word,
     active: selection.path.length > 0,
+    pressed,
     gridRef,
     onPointerDown,
     onPointerMove,
