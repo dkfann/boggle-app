@@ -129,7 +129,7 @@ export const REJECTION_TEXT: Record<WordRejection, string> = {
 };
 
 /**
- * Async play ("challenges"): one fixed board that people play on their own
+ * Challenges: one fixed board that people play on their own
  * time. Everything below travels over the HTTP API in server/src/api.ts, not
  * the WebSocket - there are no live peers to keep in sync, and the state has
  * to outlive the server process anyway.

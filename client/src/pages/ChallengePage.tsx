@@ -5,11 +5,11 @@ import { GAME_MODE_OPTIONS } from '../../../shared/src/rules';
 import {
   ApiError,
   fetchChallenge,
-  readAsyncName,
+  readChallengeName,
   startChallenge,
   submitChallengeWord,
-  writeAsyncName,
-} from '../game/asyncApi';
+  writeChallengeName,
+} from '../game/challengeApi';
 import type { Feedback } from '../game/GameProvider';
 import { describeDuration } from '../game/formatDuration';
 import { useHasPassed } from '../game/useClock';
@@ -30,7 +30,7 @@ function describePlayers(count: number): string {
   return `${count} player${count === 1 ? '' : 's'}`;
 }
 
-/** The link to this game plus a copy button - the whole point of async play is sending it on. */
+/** The link to this challenge plus a copy button - the whole point of a challenge is sending it on. */
 function ShareLink({ label }: { label: string }) {
   const [copied, setCopied] = useState(false);
   const url = window.location.href;
@@ -53,7 +53,7 @@ function ShareLink({ label }: { label: string }) {
           className="field__input share__url"
           value={url}
           readOnly
-          aria-label="Link to this game"
+          aria-label="Link to this challenge"
           onFocus={(event) => event.target.select()}
         />
         <button type="button" className="button button--ghost" onClick={copy}>
@@ -73,7 +73,7 @@ interface IntroProps {
 
 /** Before your round: what you are about to play, who already has, and the start button. */
 function Intro({ view, error, onStart, onHome }: IntroProps) {
-  const [name, setName] = useState(readAsyncName);
+  const [name, setName] = useState(readChallengeName);
   const [starting, setStarting] = useState(false);
   const modeOption = GAME_MODE_OPTIONS.find((option) => option.mode === view.mode);
 
@@ -90,7 +90,7 @@ function Intro({ view, error, onStart, onHome }: IntroProps) {
     <div className="lobby">
       <section className="panel lobby__wide">
         <header className="panel__header">
-          <h2>Async game</h2>
+          <h2>Challenge</h2>
           <span className="panel__note">{view.id}</span>
         </header>
         <ShareLink label="Anyone with this link plays the same board, whenever they like." />
@@ -294,16 +294,16 @@ export default function ChallengePage() {
 
   const [view, setView] = useState<ChallengeView | null>(null);
   const [clockOffset, setClockOffset] = useState(0);
-  /** Could not load the game at all. */
+  /** Could not load the challenge at all. */
   const [loadError, setLoadError] = useState<string | null>(null);
-  /** Loaded fine, but the start was refused (the game is full, say). */
+  /** Loaded fine, but the start was refused (the challenge is full, say). */
   const [startError, setStartError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
   /** Ignore a response that lands after a newer request has been made. */
   const latest = useRef(0);
 
-  /** Whether a game is on screen, readable from callbacks without re-creating them. */
+  /** Whether a challenge is on screen, readable from callbacks without re-creating them. */
   const loaded = useRef(false);
 
   const apply = useCallback((next: ChallengeView) => {
@@ -328,7 +328,7 @@ export default function ChallengePage() {
       } else if (!loaded.current) {
         setLoadError(message);
       }
-      // Otherwise it is a blip while the game is already on screen - not worth
+      // Otherwise it is a blip while the challenge is already on screen - not worth
       // replacing it with an error page; the next refresh will catch up.
     }
   }, [id, apply]);
@@ -346,7 +346,7 @@ export default function ChallengePage() {
 
   const start = useCallback(
     async (name: string) => {
-      writeAsyncName(name);
+      writeChallengeName(name);
       setStartError(null);
       const request = ++latest.current;
       try {
@@ -393,7 +393,7 @@ export default function ChallengePage() {
             </button>
           </>
         ) : (
-          <h1>Loading game...</h1>
+          <h1>Loading challenge...</h1>
         )}
       </main>
     );
@@ -462,8 +462,8 @@ export default function ChallengePage() {
           <button type="button" className="button" onClick={refreshNow} disabled={refreshing}>
             {refreshing ? 'Checking...' : 'Check for new scores'}
           </button>
-          <button type="button" className="button button--ghost" onClick={() => navigate('/async')}>
-            New async game
+          <button type="button" className="button button--ghost" onClick={() => navigate('/challenge/new')}>
+            New challenge
           </button>
           <button type="button" className="button button--ghost" onClick={() => navigate('/')}>
             Back to the start

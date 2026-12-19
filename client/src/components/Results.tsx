@@ -14,11 +14,11 @@ interface ResultsProps {
   playerId: string;
   durationMs: number;
   mode: GameMode;
-  /** Replaces the "X wins with N" line - async play uses it while only one person has played. */
+  /** Replaces the "X wins with N" line - a challenge uses it while only one person has played. */
   headline?: string;
-  /** Shown directly under the banner - async play uses it for the share link. */
+  /** Shown directly under the banner - a challenge uses it for the share link. */
   notice?: ReactNode;
-  /** Whatever follows the results: a live room's chat and buttons, or an async game's. */
+  /** Whatever follows the results: a live room's chat and buttons, or a challenge's. */
   children?: ReactNode;
 }
 

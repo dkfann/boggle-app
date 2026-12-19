@@ -65,7 +65,7 @@ hyphenated forms - while keeping the plurals and verb forms the rules allow.
 ```
 shared/    protocol types + pure rules, the single source of truth
 server/    ws + express; rooms, round clock, validation, board solver,
-           and the HTTP API + Postgres store behind async play
+           and the HTTP API + Postgres store behind challenges
 client/    React 18 + Vite; one socket, one reducer
 ```
 
@@ -131,14 +131,14 @@ Drag across the dice, or tap them one at a time and tap the last die again to
 submit. `Enter` submits, `Escape` clears. Every die is a real focusable button,
 so the board is playable from the keyboard.
 
-## Async play
+## Challenges
 
-**Start an async game** on the home page rolls one board and gives you a link.
+**Start a challenge** on the home page rolls one board and gives you a link.
 Everyone who opens the link plays that same board on their own clock - now, or
 next week - and once your round is over you see the scores of everyone who has
 finished so far. The scoreboard keeps filling in as more people play.
 
-- A player gets one go per game. The clock starts when they press start and
+- A player gets one go per challenge. The clock starts when they press start and
   cannot be paused; reloading mid-round resumes the same round, words and all.
 - The board and the scores are withheld until you have played, so opening the
   link gives nothing away.
@@ -155,7 +155,7 @@ with the rules in `server/src/challenges.ts` and storage behind the
 
 ### Storage
 
-An async game has to outlive the server process, so it is the one part of the
+A challenge has to outlive the server process, so it is the one part of the
 app that needs a database. Set `DATABASE_URL` to a Postgres connection string:
 
 ```bash
@@ -163,9 +163,9 @@ DATABASE_URL=postgres://user:password@host:5432/dbname npm start
 ```
 
 The two tables are created on boot if they are missing, so an empty database
-is all the setup there is. **Without `DATABASE_URL`** games are kept in memory:
+is all the setup there is. **Without `DATABASE_URL`** challenges are kept in memory:
 fine for `npm run dev`, but they vanish when the server restarts. If the
-database is unreachable, live rooms keep working and async play answers 503
+database is unreachable, live rooms keep working and challenges answer 503
 until it is back.
 
 **On Render:**
@@ -178,7 +178,7 @@ until it is back.
 A **free** Render Postgres expires 30 days after it is created and is deleted
 14 days after that unless upgraded. When that happens, create a new one and
 update `DATABASE_URL` - the tables are recreated automatically, but the old
-games are gone. A free web service also has no persistent disk, which is why
+challenges are gone. A free web service also has no persistent disk, which is why
 this is Postgres and not a file.
 
 ### Testing the Postgres store

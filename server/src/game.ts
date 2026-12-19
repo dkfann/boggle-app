@@ -118,7 +118,7 @@ export interface ScoringEntry {
 }
 
 /**
- * Official scoring across a set of players. Pure, so a live room and an async
+ * Official scoring across a set of players. Pure, so a live room and a
  * challenge are ranked by exactly the same rule.
  */
 export function scoreRound(entries: Iterable<ScoringEntry>): PlayerResult[] {

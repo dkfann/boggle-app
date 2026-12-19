@@ -18,7 +18,7 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/room/:roomId" element={<RoomPage />} />
-      <Route path="/async" element={<NewChallenge />} />
+      <Route path="/challenge/new" element={<NewChallenge />} />
       <Route path="/challenge/:challengeId" element={<ChallengePage />} />
       <Route path="*" element={<Home />} />
     </Routes>

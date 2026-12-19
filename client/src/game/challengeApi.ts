@@ -7,19 +7,20 @@ import type {
 import { readPlayerName } from './GameProvider';
 
 /**
- * Client side of async play - see server/src/api.ts. Plain fetches; the
+ * Client side of challenges - see server/src/api.ts. Plain fetches; the
  * WebSocket is not involved.
  */
 
+// The keys predate the "challenge" name; renaming them would orphan anyone mid-game.
 const PLAYER_ID_KEY = 'boggle.async.playerId';
 const PLAYER_NAME_KEY = 'boggle.async.playerName';
 
 /**
- * Unlike a live room's per-tab identity, this one lives in localStorage: an
- * async game is picked up again hours or days later, in a new tab, and the
+ * Unlike a live room's per-tab identity, this one lives in localStorage: a
+ * challenge is picked up again hours or days later, in a new tab, and the
  * server has to recognise the same player to show them their own results.
  */
-function asyncPlayerId(): string {
+function challengePlayerId(): string {
   const existing = localStorage.getItem(PLAYER_ID_KEY);
   if (existing) return existing;
   const bytes = new Uint8Array(16);
@@ -29,12 +30,12 @@ function asyncPlayerId(): string {
   return id;
 }
 
-/** The name last used for async play, falling back to this tab's live-room name. */
-export function readAsyncName(): string {
+/** The name last used for a challenge, falling back to this tab's live-room name. */
+export function readChallengeName(): string {
   return localStorage.getItem(PLAYER_NAME_KEY) ?? readPlayerName();
 }
 
-export function writeAsyncName(name: string): void {
+export function writeChallengeName(name: string): void {
   localStorage.setItem(PLAYER_NAME_KEY, name);
 }
 
@@ -54,7 +55,7 @@ async function call<T>(path: string, body?: unknown): Promise<T> {
     response = await fetch(`/api${path}`, {
       method: body === undefined ? 'GET' : 'POST',
       headers: {
-        'X-Player-Id': asyncPlayerId(),
+        'X-Player-Id': challengePlayerId(),
         ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
       },
       body: body === undefined ? undefined : JSON.stringify(body),

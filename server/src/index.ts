@@ -28,7 +28,7 @@ setupWebSocket(wss);
 // the caller's, which the API's rate limit keys on.
 app.set('trust proxy', 1);
 
-// Async play is the only thing that needs storage. If the database is
+// Challenges are the only thing that needs storage. If the database is
 // unreachable, live rooms must keep working, so a failed setup is retried on
 // the next API call (at most every few seconds) instead of stopping the boot.
 const challengeStore = createChallengeStore();
@@ -49,7 +49,7 @@ function ensureStore(): Promise<void> {
   return attempt;
 }
 ensureStore().catch((error) => {
-  console.error('Async play storage failed to start:', error instanceof Error ? error.message : error);
+  console.error('Challenge storage failed to start:', error instanceof Error ? error.message : error);
 });
 
 app.use('/api', createApiRouter(new ChallengeService(challengeStore), ensureStore));

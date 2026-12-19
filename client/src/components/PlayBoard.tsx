@@ -14,7 +14,7 @@ interface PlayBoardProps {
   feedback: Feedback | null;
   /** Hidden mode: mask the word readout so it can't be read back instead of memorized. */
   maskTrace?: boolean;
-  /** Where a finished word goes. Defaults to the live room's socket; async play posts it instead. */
+  /** Where a finished word goes. Defaults to the live room's socket; a challenge posts it instead. */
   onSubmit?: (word: string, path: Path) => void;
 }
 

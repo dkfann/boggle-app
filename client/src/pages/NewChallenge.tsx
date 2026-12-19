@@ -7,13 +7,13 @@ import {
   DURATION_OPTIONS,
   GAME_MODE_OPTIONS,
 } from '../../../shared/src/rules';
-import { createChallenge } from '../game/asyncApi';
+import { createChallenge } from '../game/challengeApi';
 import { describeDuration } from '../game/formatDuration';
 
 /**
- * Set up an async game: pick the settings, get a link. The board is rolled
+ * Set up a challenge: pick the settings, get a link. The board is rolled
  * here and fixed for everyone who opens that link; the creator plays their
- * own round from the game page like anyone else.
+ * own round from the challenge page like anyone else.
  */
 export default function NewChallenge() {
   const navigate = useNavigate();
@@ -39,7 +39,7 @@ export default function NewChallenge() {
       <div className="lobby">
         <section className="panel lobby__wide">
           <header className="panel__header">
-            <h2>New async game</h2>
+            <h2>New challenge</h2>
           </header>
           <p className="empty">
             Play a round whenever suits you, then send the link. Everyone who opens it plays the
@@ -96,7 +96,7 @@ export default function NewChallenge() {
 
         <div className="lobby__actions">
           <button type="button" className="button" onClick={create} disabled={creating}>
-            {creating ? 'Creating...' : 'Create game'}
+            {creating ? 'Creating...' : 'Create challenge'}
           </button>
           <button type="button" className="button button--ghost" onClick={() => navigate('/')}>
             Back

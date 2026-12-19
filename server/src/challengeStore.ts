@@ -2,7 +2,7 @@ import pg from 'pg';
 import type { Board, FoundWord, GameMode } from '../../shared/src/protocol.js';
 
 /**
- * Where async challenges live. A challenge has to survive the server process -
+ * Where challenges live. A challenge has to survive the server process -
  * the whole point is that the second player shows up hours later, long after a
  * free host has put the server to sleep - so this is the one part of the game
  * that is not just memory.
@@ -278,7 +278,7 @@ export class PostgresChallengeStore implements ChallengeStore {
 export function createChallengeStore(databaseUrl = process.env.DATABASE_URL): ChallengeStore {
   if (databaseUrl) return new PostgresChallengeStore(databaseUrl);
   console.warn(
-    'DATABASE_URL is not set: async games are held in memory and will be lost when the server restarts.'
+    'DATABASE_URL is not set: challenges are held in memory and will be lost when the server restarts.'
   );
   return new MemoryChallengeStore();
 }

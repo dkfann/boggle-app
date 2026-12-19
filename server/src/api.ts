@@ -9,7 +9,7 @@ import type { ChallengeService } from './challenges.js';
 import { sanitizeId, sanitizeName, sanitizePath } from './sanitize.js';
 
 /**
- * HTTP API for async play. Plain request/response rather than the WebSocket:
+ * HTTP API for challenges. Plain request/response rather than the WebSocket:
  * nobody else is in the round to hear about it, and a request is a natural fit
  * for a server that may have been asleep until this very call woke it.
  *
@@ -36,7 +36,7 @@ function playerIdOf(req: Request): string | null {
 
 /**
  * `ready` resolves once the store can be used and rejects while it cannot, so
- * a database that is down costs async play a 503 rather than the whole server.
+ * a database that is down costs challenges a 503 rather than the whole server.
  */
 export function createApiRouter(challenges: ChallengeService, ready: () => Promise<void>): Router {
   const router = express.Router();
@@ -45,8 +45,8 @@ export function createApiRouter(challenges: ChallengeService, ready: () => Promi
     ready().then(
       () => next(),
       (error) => {
-        console.error('Async play storage is unavailable:', error instanceof Error ? error.message : error);
-        res.status(503).json({ error: 'Async games are unavailable right now. Try again shortly.' });
+        console.error('Challenge storage is unavailable:', error instanceof Error ? error.message : error);
+        res.status(503).json({ error: 'Challenges are unavailable right now. Try again shortly.' });
       }
     );
   });
@@ -69,7 +69,7 @@ export function createApiRouter(challenges: ChallengeService, ready: () => Promi
     '/challenges',
     route(async (req, res) => {
       if (!mayCreate(req.ip ?? 'unknown')) {
-        res.status(429).json({ error: 'Too many new games. Try again in a few minutes.' });
+        res.status(429).json({ error: 'Too many new challenges. Try again in a few minutes.' });
         return;
       }
       // An invalid or tampered setting falls back to the default, as in a live room.
@@ -89,7 +89,7 @@ export function createApiRouter(challenges: ChallengeService, ready: () => Promi
     route(async (req, res) => {
       const view = await challenges.view(req.params.id.slice(0, 16), playerIdOf(req));
       if (!view) {
-        res.status(404).json({ error: 'That game does not exist.' });
+        res.status(404).json({ error: 'That challenge does not exist.' });
         return;
       }
       res.json(view);
@@ -110,8 +110,8 @@ export function createApiRouter(challenges: ChallengeService, ready: () => Promi
         sanitizeName(req.body?.playerName)
       );
       if (!result.ok) {
-        if (result.error === 'full') res.status(409).json({ error: 'That game is full.' });
-        else res.status(404).json({ error: 'That game does not exist.' });
+        if (result.error === 'full') res.status(409).json({ error: 'That challenge is full.' });
+        else res.status(404).json({ error: 'That challenge does not exist.' });
         return;
       }
       res.json(result.view);
@@ -130,7 +130,7 @@ export function createApiRouter(challenges: ChallengeService, ready: () => Promi
       }
       const result = await challenges.submit(req.params.id.slice(0, 16), playerId, word, path);
       if (!result) {
-        res.status(404).json({ error: 'That game does not exist.' });
+        res.status(404).json({ error: 'That challenge does not exist.' });
         return;
       }
       res.json(result);

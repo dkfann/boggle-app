@@ -14,7 +14,7 @@ import { solveBoard } from './solver.js';
 import type { ChallengeRecord, ChallengeStore, PlayRecord } from './challengeStore.js';
 
 /**
- * Async play: one board, played by each person on their own clock.
+ * Challenges: one board, played by each person on their own clock.
  *
  * A challenge is just a board plus the settings it was created with. Each
  * player who opens it gets one "play" - a private window of lead-in plus

@@ -95,17 +95,17 @@ export default function Home() {
       </form>
 
       <div className="card">
-        <span className="field__label">Play on your own time</span>
+        <span className="field__label">Challenge a friend</span>
         <p className="card__text">
-          Play a round now and send the link. Everyone gets the same board, and the scores fill in
-          as people finish.
+          Play a round now and send the link. They get the same board to play whenever they like,
+          and the scores fill in as people finish.
         </p>
         <button
           type="button"
           className="button button--ghost button--block"
-          onClick={() => navigate('/async')}
+          onClick={() => navigate('/challenge/new')}
         >
-          Start an async game
+          Start a challenge
         </button>
       </div>
 
