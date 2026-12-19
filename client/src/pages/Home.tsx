@@ -94,6 +94,21 @@ export default function Home() {
         </button>
       </form>
 
+      <div className="card">
+        <span className="field__label">Play on your own time</span>
+        <p className="card__text">
+          Play a round now and send the link. Everyone gets the same board, and the scores fill in
+          as people finish.
+        </p>
+        <button
+          type="button"
+          className="button button--ghost button--block"
+          onClick={() => navigate('/async')}
+        >
+          Start an async game
+        </button>
+      </div>
+
       <p className="home__status">
         {state.status === 'online'
           ? 'Connected'

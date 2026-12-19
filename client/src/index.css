@@ -142,6 +142,17 @@ h3 {
   background: var(--bg-raised);
 }
 
+/* A panel holding a form: its own header margin is replaced by an even gap. */
+.panel--form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.panel--form .panel__header {
+  margin-bottom: 0;
+}
+
 .panel--grow {
   display: flex;
   flex-direction: column;
@@ -218,6 +229,38 @@ h3 {
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--bg-raised);
+}
+
+.card__text {
+  margin: 0;
+  color: var(--text-dim);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+/* ---------- async play: the link to send on ---------- */
+
+.share {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.share__label {
+  color: var(--text-dim);
+  font-size: 0.9rem;
+}
+
+.share__row {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.share__url {
+  flex: 1 1 14rem;
+  min-width: 0;
+  font-size: 0.9rem;
 }
 
 .field {
@@ -760,6 +803,15 @@ h3 {
   letter-spacing: 0.24em;
   text-indent: 0.24em;
   color: var(--accent);
+}
+
+.lobby__wide {
+  grid-column: 1 / -1;
+}
+
+/* The alert is sized for the narrow home column; in the lobby grid it spans the row. */
+.lobby .alert {
+  width: auto;
 }
 
 .lobby__actions {

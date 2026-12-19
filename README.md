@@ -64,7 +64,8 @@ hyphenated forms - while keeping the plurals and verb forms the rules allow.
 
 ```
 shared/    protocol types + pure rules, the single source of truth
-server/    ws + express; rooms, round clock, validation, board solver
+server/    ws + express; rooms, round clock, validation, board solver,
+           and the HTTP API + Postgres store behind async play
 client/    React 18 + Vite; one socket, one reducer
 ```
 
@@ -129,6 +130,65 @@ tremor.
 Drag across the dice, or tap them one at a time and tap the last die again to
 submit. `Enter` submits, `Escape` clears. Every die is a real focusable button,
 so the board is playable from the keyboard.
+
+## Async play
+
+**Start an async game** on the home page rolls one board and gives you a link.
+Everyone who opens the link plays that same board on their own clock - now, or
+next week - and once your round is over you see the scores of everyone who has
+finished so far. The scoreboard keeps filling in as more people play.
+
+- A player gets one go per game. The clock starts when they press start and
+  cannot be paused; reloading mid-round resumes the same round, words and all.
+- The board and the scores are withheld until you have played, so opening the
+  link gives nothing away.
+- Scoring is the live game's: a word two players both found is struck from
+  both lists. Only finished rounds are scored against each other, so a score
+  can drop when a later player finds the same word.
+- Identity is a random id in `localStorage` (not per-tab like a live room), so
+  coming back later in the same browser shows you your results. A different
+  browser or device is a different player.
+
+It runs over a small HTTP API (`server/src/api.ts`) rather than the WebSocket,
+with the rules in `server/src/challenges.ts` and storage behind the
+`ChallengeStore` interface in `server/src/challengeStore.ts`.
+
+### Storage
+
+An async game has to outlive the server process, so it is the one part of the
+app that needs a database. Set `DATABASE_URL` to a Postgres connection string:
+
+```bash
+DATABASE_URL=postgres://user:password@host:5432/dbname npm start
+```
+
+The two tables are created on boot if they are missing, so an empty database
+is all the setup there is. **Without `DATABASE_URL`** games are kept in memory:
+fine for `npm run dev`, but they vanish when the server restarts. If the
+database is unreachable, live rooms keep working and async play answers 503
+until it is back.
+
+**On Render:**
+
+1. Dashboard → **New → Postgres**, in the same region as the web service.
+2. Copy its **Internal Database URL**.
+3. Web service → **Environment** → add `DATABASE_URL` with that value, save,
+   and let it redeploy.
+
+A **free** Render Postgres expires 30 days after it is created and is deleted
+14 days after that unless upgraded. When that happens, create a new one and
+update `DATABASE_URL` - the tables are recreated automatically, but the old
+games are gone. A free web service also has no persistent disk, which is why
+this is Postgres and not a file.
+
+### Testing the Postgres store
+
+`npm test` runs the storage contract against the in-memory store always, and
+against Postgres only when told where a scratch database is:
+
+```bash
+TEST_DATABASE_URL=postgres://user:password@localhost:5432/scratch npm test
+```
 
 ## Feature flags
 
