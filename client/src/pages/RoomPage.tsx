@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { readPlayerName, useGameActions, useGameState } from '../game/GameProvider';
 import { useHasPassed } from '../game/useClock';
+import Chat from '../components/Chat';
 import Countdown from '../components/Countdown';
 import FoundWords from '../components/FoundWords';
 import Lobby from '../components/Lobby';
@@ -75,17 +76,35 @@ export default function RoomPage() {
           boardWords={state.boardWords}
           board={state.board}
           playerId={state.playerId}
-          isHost={isHost}
-          canPlayAgain={everyoneReady}
-          isReady={me?.isReady ?? false}
           durationMs={state.durationMs}
           mode={state.mode}
-          onReady={actions.setReady}
-          onPlayAgain={() => actions.start(state.durationMs, state.mode)}
-          onLeave={leave}
-          chatMessages={state.chatMessages}
-          onSendChat={actions.sendChat}
-        />
+        >
+          <Chat messages={state.chatMessages} playerId={state.playerId} onSend={actions.sendChat} />
+
+          <div className="results__actions">
+            {isHost ? (
+              <button
+                type="button"
+                className="button"
+                onClick={() => actions.start(state.durationMs, state.mode)}
+                disabled={!everyoneReady}
+              >
+                {everyoneReady ? 'Play again' : 'Waiting for players'}
+              </button>
+            ) : (
+              <button
+                type="button"
+                className={me?.isReady ? 'button button--ghost' : 'button'}
+                onClick={() => actions.setReady(!me?.isReady)}
+              >
+                {me?.isReady ? 'Ready - waiting for the host' : 'Ready for another round'}
+              </button>
+            )}
+            <button type="button" className="button button--ghost" onClick={leave}>
+              Leave room
+            </button>
+          </div>
+        </Results>
       </main>
     );
   }

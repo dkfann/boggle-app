@@ -1,6 +1,8 @@
 import { Route, Routes } from 'react-router-dom';
 import Home from './pages/Home';
 import RoomPage from './pages/RoomPage';
+import ChallengePage from './pages/ChallengePage';
+import NewChallenge from './pages/NewChallenge';
 import DebugResults from './pages/DebugResults';
 
 // `?debugResults=1` on any URL jumps straight to the results screen with
@@ -16,6 +18,8 @@ export default function App() {
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/room/:roomId" element={<RoomPage />} />
+      <Route path="/challenge/new" element={<NewChallenge />} />
+      <Route path="/challenge/:challengeId" element={<ChallengePage />} />
       <Route path="*" element={<Home />} />
     </Routes>
   );

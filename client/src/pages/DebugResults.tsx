@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Chat from '../components/Chat';
 import Results from '../components/Results';
 import type { ChatMessage } from '../../../shared/src/protocol';
 import {
@@ -27,30 +28,45 @@ export default function DebugResults() {
         boardWords={DEBUG_BOARD_WORDS}
         board={DEBUG_BOARD}
         playerId={DEBUG_PLAYER_ID}
-        isHost={false}
-        canPlayAgain={false}
-        isReady={isReady}
         durationMs={DEBUG_DURATION_MS}
         mode={DEBUG_MODE}
-        onReady={setIsReady}
-        onPlayAgain={() => {}}
-        onLeave={() => {
-          window.location.href = '/';
-        }}
-        chatMessages={chatMessages}
-        onSendChat={(text) =>
-          setChatMessages((current) => [
-            ...current,
-            {
-              id: `debug-${current.length}`,
-              playerId: DEBUG_PLAYER_ID,
-              playerName: 'You',
-              text,
-              sentAt: Date.now(),
-            },
-          ])
-        }
-      />
+      >
+        <Chat
+          messages={chatMessages}
+          playerId={DEBUG_PLAYER_ID}
+          onSend={(text) =>
+            setChatMessages((current) => [
+              ...current,
+              {
+                id: `debug-${current.length}`,
+                playerId: DEBUG_PLAYER_ID,
+                playerName: 'You',
+                text,
+                sentAt: Date.now(),
+              },
+            ])
+          }
+        />
+
+        <div className="results__actions">
+          <button
+            type="button"
+            className={isReady ? 'button button--ghost' : 'button'}
+            onClick={() => setIsReady(!isReady)}
+          >
+            {isReady ? 'Ready - waiting for the host' : 'Ready for another round'}
+          </button>
+          <button
+            type="button"
+            className="button button--ghost"
+            onClick={() => {
+              window.location.href = '/';
+            }}
+          >
+            Leave room
+          </button>
+        </div>
+      </Results>
     </main>
   );
 }

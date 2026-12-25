@@ -6,7 +6,7 @@ import {
   pathToWord,
   scoreWord,
 } from '../../shared/src/rules.js';
-import type { Path, PlayerResult, ScoredWord, WordRejection } from '../../shared/src/protocol.js';
+import type { Board, FoundWord, Path, PlayerResult, ScoredWord, WordRejection } from '../../shared/src/protocol.js';
 import { rollBoard } from '../../shared/src/dice.js';
 import { isValidWord } from './dictionary.js';
 import { solveBoard } from './solver.js';
@@ -39,6 +39,26 @@ export function startRound(room: Room): void {
   }
 }
 
+/**
+ * The rules a claimed word must pass that have nothing to do with the clock:
+ * long enough, new to this player, traced along a legal path that really
+ * spells it, and in the dictionary. Returns why it fails, or null if it stands.
+ */
+export function checkClaim(
+  board: Board,
+  word: string,
+  path: Path,
+  alreadyFound: boolean
+): WordRejection | null {
+  if (word.length < MIN_WORD_LENGTH) return 'too-short';
+  if (alreadyFound) return 'already-found';
+  // The path must be a legal chain of dice that actually spells the word.
+  if (!Array.isArray(path) || !isValidPath(path)) return 'not-on-board';
+  if (pathToWord(board, path) !== word) return 'not-on-board';
+  if (!isValidWord(word)) return 'not-a-word';
+  return null;
+}
+
 export type SubmitResult =
   | { ok: true; word: string; score: number; path: Path; total: number }
   | { ok: false; word: string; reason: WordRejection };
@@ -64,18 +84,8 @@ export function submitWord(room: Room, playerId: string, rawWord: string, path: 
     now <= room.endsAt;
   if (!live) return { ok: false, word, reason: 'not-playing' };
 
-  if (word.length < MIN_WORD_LENGTH) return { ok: false, word, reason: 'too-short' };
-  if (player.words.has(word)) return { ok: false, word, reason: 'already-found' };
-
-  // The path must be a legal chain of dice that actually spells the word.
-  if (!Array.isArray(path) || !isValidPath(path)) {
-    return { ok: false, word, reason: 'not-on-board' };
-  }
-  if (pathToWord(room.board!, path) !== word) {
-    return { ok: false, word, reason: 'not-on-board' };
-  }
-
-  if (!isValidWord(word)) return { ok: false, word, reason: 'not-a-word' };
+  const refusal = checkClaim(room.board!, word, path, player.words.has(word));
+  if (refusal) return { ok: false, word, reason: refusal };
 
   const score = scoreWord(word);
   player.words.set(word, { word, score, path });
@@ -97,15 +107,31 @@ export function endRound(room: Room): PlayerResult[] {
     room.timer = null;
   }
 
+  return scoreRound(room.players.values());
+}
+
+/** The slice of a player that scoring needs - a live room's Player fits it as is. */
+export interface ScoringEntry {
+  id: string;
+  name: string;
+  words: ReadonlyMap<string, FoundWord>;
+}
+
+/**
+ * Official scoring across a set of players. Pure, so a live room and a
+ * challenge are ranked by exactly the same rule.
+ */
+export function scoreRound(entries: Iterable<ScoringEntry>): PlayerResult[] {
+  const players = [...entries];
   const claimCounts = new Map<string, number>();
-  for (const player of room.players.values()) {
+  for (const player of players) {
     for (const word of player.words.keys()) {
       claimCounts.set(word, (claimCounts.get(word) ?? 0) + 1);
     }
   }
 
   const results: PlayerResult[] = [];
-  for (const player of room.players.values()) {
+  for (const player of players) {
     const words: ScoredWord[] = [];
     let rawScore = 0;
     let totalScore = 0;

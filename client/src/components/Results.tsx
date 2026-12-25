@@ -1,8 +1,7 @@
-import { memo, useMemo, useState } from 'react';
-import type { Board, BoardWord, ChatMessage, GameMode, PlayerResult } from '../../../shared/src/protocol';
+import { memo, useMemo, useState, type ReactNode } from 'react';
+import type { Board, BoardWord, GameMode, PlayerResult } from '../../../shared/src/protocol';
 import { GAME_MODE_OPTIONS } from '../../../shared/src/rules';
 import BoardGrid from './BoardGrid';
-import Chat from './Chat';
 import { useWordDefinition } from '../game/useWordDefinition';
 import { DEFINITIONS_ENABLED } from '../game/featureFlags';
 import { describeDuration } from '../game/formatDuration';
@@ -11,17 +10,16 @@ interface ResultsProps {
   results: PlayerResult[];
   boardWords: BoardWord[];
   board: Board;
+  /** Whichever id `results` uses for the viewer - marks their row as "you". */
   playerId: string;
-  isHost: boolean;
-  canPlayAgain: boolean;
-  isReady: boolean;
   durationMs: number;
   mode: GameMode;
-  onReady: (ready: boolean) => void;
-  onPlayAgain: () => void;
-  onLeave: () => void;
-  chatMessages: ChatMessage[];
-  onSendChat: (text: string) => void;
+  /** Replaces the "X wins with N" line - a challenge uses it while only one person has played. */
+  headline?: string;
+  /** Shown directly under the banner - a challenge uses it for the share link. */
+  notice?: ReactNode;
+  /** Whatever follows the results: a live room's chat and buttons, or a challenge's. */
+  children?: ReactNode;
 }
 
 const MISSED_PREVIEW = 60;
@@ -31,16 +29,11 @@ function Results({
   boardWords,
   board,
   playerId,
-  isHost,
-  canPlayAgain,
-  isReady,
   durationMs,
   mode,
-  onReady,
-  onPlayAgain,
-  onLeave,
-  chatMessages,
-  onSendChat,
+  headline,
+  notice,
+  children,
 }: ResultsProps) {
   const [selectedId, setSelectedId] = useState(
     () => results.find((r) => r.playerId === playerId)?.playerId ?? results[0]?.playerId ?? ''
@@ -104,9 +97,10 @@ function Results({
       <header className="results__banner">
         <p className="results__eyebrow">Time!</p>
         <h1>
-          {tied.length > 1
-            ? `Tied at ${top.totalScore}`
-            : `${top?.playerName ?? 'Nobody'} wins with ${top?.totalScore ?? 0}`}
+          {headline ??
+            (tied.length > 1
+              ? `Tied at ${top.totalScore}`
+              : `${top?.playerName ?? 'Nobody'} wins with ${top?.totalScore ?? 0}`)}
         </h1>
         <div className="results__stats">
           <span className="results__stat">
@@ -129,6 +123,8 @@ function Results({
           </span>
         </div>
       </header>
+
+      {notice}
 
       <table className="table">
         <thead>
@@ -308,26 +304,7 @@ function Results({
         )}
       </div>
 
-      <Chat messages={chatMessages} playerId={playerId} onSend={onSendChat} />
-
-      <div className="results__actions">
-        {isHost ? (
-          <button type="button" className="button" onClick={onPlayAgain} disabled={!canPlayAgain}>
-            {canPlayAgain ? 'Play again' : 'Waiting for players'}
-          </button>
-        ) : (
-          <button
-            type="button"
-            className={isReady ? 'button button--ghost' : 'button'}
-            onClick={() => onReady(!isReady)}
-          >
-            {isReady ? 'Ready - waiting for the host' : 'Ready for another round'}
-          </button>
-        )}
-        <button type="button" className="button button--ghost" onClick={onLeave}>
-          Leave room
-        </button>
-      </div>
+      {children}
     </div>
   );
 }

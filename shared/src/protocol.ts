@@ -127,3 +127,54 @@ export const REJECTION_TEXT: Record<WordRejection, string> = {
   'not-a-word': 'Invalid word',
   'not-playing': 'Round is not running',
 };
+
+/**
+ * Challenges: one fixed board that people play on their own
+ * time. Everything below travels over the HTTP API in server/src/api.ts, not
+ * the WebSocket - there are no live peers to keep in sync, and the state has
+ * to outlive the server process anyway.
+ */
+
+/** Someone who has started a round on a challenge. `id` is public, not their secret player id. */
+export interface ChallengePlayer {
+  id: string;
+  name: string;
+  /** False while their clock is still running. */
+  finished: boolean;
+}
+
+export type ChallengeYou =
+  /** Has not started. The board is withheld so nobody can study it first. */
+  | { status: 'new' }
+  | {
+      status: 'playing';
+      id: string;
+      board: Board;
+      /** Server clock timestamps, exactly as in a live round. */
+      startsAt: number;
+      endsAt: number;
+      words: FoundWord[];
+      score: number;
+    }
+  | {
+      status: 'finished';
+      id: string;
+      board: Board;
+      /** Everyone who has finished so far, scored against each other. */
+      results: PlayerResult[];
+      boardWords: BoardWord[];
+    };
+
+export interface ChallengeView {
+  id: string;
+  durationMs: number;
+  mode: GameMode;
+  createdAt: number;
+  players: ChallengePlayer[];
+  you: ChallengeYou;
+  serverTime: number;
+}
+
+export type ChallengeWordResponse =
+  | { ok: true; word: string; score: number; path: Path; total: number }
+  | { ok: false; word: string; reason: WordRejection };

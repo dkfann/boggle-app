@@ -17,13 +17,11 @@ import {
   type Room,
 } from './rooms.js';
 import { endRound, startRound, submitWord } from './game.js';
+import { sanitizeChatText, sanitizeId, sanitizeName, sanitizePath } from './sanitize.js';
 
 const OPEN = 1; // WebSocket.OPEN, without importing the value at runtime
 const HEARTBEAT_MS = 30_000;
 const MAX_MESSAGES_PER_SECOND = 40;
-const MAX_NAME_LENGTH = 16;
-const MAX_CHAT_LENGTH = 300;
-const CONTROL_CHARS = /[\u0000-\u001F\u007F]/g;
 
 interface Connection {
   ws: WebSocket;
@@ -78,33 +76,6 @@ function detach(connection: Connection): void {
     if (peers.size === 0) byRoom.delete(roomId);
   }
   connection.roomId = null;
-}
-
-function sanitizeName(raw: unknown): string {
-  const text = typeof raw === 'string' ? raw : '';
-  const cleaned = text.replace(CONTROL_CHARS, '').trim().slice(0, MAX_NAME_LENGTH);
-  return cleaned || 'Player';
-}
-
-function sanitizeChatText(raw: unknown): string {
-  const text = typeof raw === 'string' ? raw : '';
-  return text.replace(CONTROL_CHARS, '').trim().slice(0, MAX_CHAT_LENGTH);
-}
-
-function sanitizeId(raw: unknown): string | null {
-  if (typeof raw !== 'string') return null;
-  const id = raw.trim().slice(0, 64);
-  return /^[A-Za-z0-9_-]{4,64}$/.test(id) ? id : null;
-}
-
-function sanitizePath(raw: unknown): Path | null {
-  if (!Array.isArray(raw) || raw.length === 0 || raw.length > 16) return null;
-  const path: Path = [];
-  for (const value of raw) {
-    if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > 15) return null;
-    path.push(value);
-  }
-  return path;
 }
 
 /**

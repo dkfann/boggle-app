@@ -94,6 +94,21 @@ export default function Home() {
         </button>
       </form>
 
+      <div className="card">
+        <span className="field__label">Challenge a friend</span>
+        <p className="card__text">
+          Play a round now and send the link. They get the same board to play whenever they like,
+          and the scores fill in as people finish.
+        </p>
+        <button
+          type="button"
+          className="button button--ghost button--block"
+          onClick={() => navigate('/challenge/new')}
+        >
+          Start a challenge
+        </button>
+      </div>
+
       <p className="home__status">
         {state.status === 'online'
           ? 'Connected'
